@@ -1,0 +1,10 @@
+[package]
+name = "pukok-core"
+version = "0.1.0"
+edition = "2021"
+description = "High-speed Pukok Eeyek Unicode transliterator & tokenizer core (native + WASM)"
+
+[lib]
+name = "pukok_core"
+path = "src/lib.rs"
+crate-type = ["cdylib", "rlib"]

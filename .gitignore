@@ -1,0 +1,24 @@
+# OS
+.DS_Store
+
+# Python
+**/__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+
+# Rust
+rust/target/
+
+# Web (Vite / React / TS)
+web/node_modules/
+web/dist/
+web/public/wasm/*.wasm
+
+# Flutter / Dart
+flutter/.dart_tool/
+flutter/build/
+flutter/.packages
+
+# Logs
+*.log

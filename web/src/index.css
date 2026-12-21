@@ -1,0 +1,33 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@font-face {
+  font-family: "PukokUnicode";
+  src: url("/fonts/PukokUnicode.otf") format("opentype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "PukokEeyek";
+  src: url("/fonts/PukokEeyek.otf") format("opentype");
+  font-display: swap;
+}
+
+body {
+  background-color: #faf8f2;
+  color: #0c2340;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+html.dark body {
+  background-color: #0b1324;
+  color: #e2e8f0;
+}
+
+.font-pukok-unicode {
+  font-family: "PukokUnicode", sans-serif;
+}
+
+.font-pukok-legacy {
+  font-family: "PukokEeyek", sans-serif;
+}

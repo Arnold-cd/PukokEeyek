@@ -1,0 +1,608 @@
+{
+  "version": "1.0",
+  "source": "Authentic Pukok Eeyek Chart + PukokEeyek.otf",
+  "entries": [
+    {
+      "roman": "eepee",
+      "qwerty": "epI",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E03A",
+        "U+E045",
+        "U+E022"
+      ]
+    },
+    {
+      "roman": "eeyek",
+      "qwerty": "eyYK",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E03A",
+        "U+E04E",
+        "U+E032",
+        "U+E024"
+      ]
+    },
+    {
+      "roman": "laiyek",
+      "qwerty": "lJEyYK",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E041",
+        "U+E023",
+        "U+E01E",
+        "U+E04E",
+        "U+E032",
+        "U+E024"
+      ]
+    },
+    {
+      "roman": "kok",
+      "qwerty": "koK",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E040",
+        "U+E044",
+        "U+E024"
+      ]
+    },
+    {
+      "roman": "sam",
+      "qwerty": "s[M",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E048",
+        "U+E033",
+        "U+E026"
+      ]
+    },
+    {
+      "roman": "lai",
+      "qwerty": "lJE",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E041",
+        "U+E023",
+        "U+E01E"
+      ]
+    },
+    {
+      "roman": "mit",
+      "qwerty": "im[T",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E03E",
+        "U+E042",
+        "U+E033",
+        "U+E02D"
+      ]
+    },
+    {
+      "roman": "pa",
+      "qwerty": "pJ",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E045",
+        "U+E023"
+      ]
+    },
+    {
+      "roman": "na",
+      "qwerty": "nJ",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E043",
+        "U+E023"
+      ]
+    },
+    {
+      "roman": "cheel",
+      "qwerty": "cIL",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E038",
+        "U+E022",
+        "U+E025"
+      ]
+    },
+    {
+      "roman": "til",
+      "qwerty": "itL",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E03E",
+        "U+E049",
+        "U+E025"
+      ]
+    },
+    {
+      "roman": "khou",
+      "qwerty": "x[O",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E04D",
+        "U+E033",
+        "U+E028"
+      ]
+    },
+    {
+      "roman": "ngou",
+      "qwerty": "qO",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E046",
+        "U+E028"
+      ]
+    },
+    {
+      "roman": "thou",
+      "qwerty": "zO",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E04F",
+        "U+E028"
+      ]
+    },
+    {
+      "roman": "wai",
+      "qwerty": "wJE",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E04C",
+        "U+E023",
+        "U+E01E"
+      ]
+    },
+    {
+      "roman": "yang",
+      "qwerty": "yJQ",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E04E",
+        "U+E023",
+        "U+E02A"
+      ]
+    },
+    {
+      "roman": "huk",
+      "qwerty": "hFK",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E03D",
+        "U+E01F",
+        "U+E024"
+      ]
+    },
+    {
+      "roman": "oon",
+      "qwerty": "uN",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E04A",
+        "U+E027"
+      ]
+    },
+    {
+      "roman": "ee",
+      "qwerty": "e",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E03A"
+      ]
+    },
+    {
+      "roman": "fam",
+      "qwerty": "fM",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E03B",
+        "U+E026"
+      ]
+    },
+    {
+      "roman": "ating_aa",
+      "qwerty": "atIRAJ",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E036",
+        "U+E049",
+        "U+E022",
+        "U+E02B",
+        "U+E01A",
+        "U+E023"
+      ]
+    },
+    {
+      "roman": "lolsum",
+      "qwerty": "loLsFM",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E041",
+        "U+E044",
+        "U+E025",
+        "U+E048",
+        "U+E01F",
+        "U+E026"
+      ]
+    },
+    {
+      "roman": "lom",
+      "qwerty": "loM",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E041",
+        "U+E044",
+        "U+E026"
+      ]
+    },
+    {
+      "roman": "cheitap",
+      "qwerty": "cCtP",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E038",
+        "U+E01C",
+        "U+E049",
+        "U+E029"
+      ]
+    },
+    {
+      "roman": "cheinap",
+      "qwerty": "cCnP",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E038",
+        "U+E01C",
+        "U+E043",
+        "U+E029"
+      ]
+    },
+    {
+      "roman": "anap",
+      "qwerty": "AnP",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E01A",
+        "U+E043",
+        "U+E029"
+      ]
+    },
+    {
+      "roman": "enap",
+      "qwerty": "EnP",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E01E",
+        "U+E043",
+        "U+E029"
+      ]
+    },
+    {
+      "roman": "eenap",
+      "qwerty": "enP",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E03A",
+        "U+E043",
+        "U+E029"
+      ]
+    },
+    {
+      "roman": "yetnap",
+      "qwerty": "yYTnP",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E04E",
+        "U+E032",
+        "U+E02D",
+        "U+E043",
+        "U+E029"
+      ]
+    },
+    {
+      "roman": "unap",
+      "qwerty": "UnP",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E02E",
+        "U+E043",
+        "U+E029"
+      ]
+    },
+    {
+      "roman": "otnap",
+      "qwerty": "AoTnP",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E01A",
+        "U+E044",
+        "U+E02D",
+        "U+E043",
+        "U+E029"
+      ]
+    },
+    {
+      "roman": "sounap",
+      "qwerty": "sOnP",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E048",
+        "U+E028",
+        "U+E043",
+        "U+E029"
+      ]
+    },
+    {
+      "roman": "nung",
+      "qwerty": "nFH",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E043",
+        "U+E01F",
+        "U+E021"
+      ]
+    },
+    {
+      "roman": "khuttam",
+      "qwerty": "xFTtM",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E04D",
+        "U+E01F",
+        "U+E02D",
+        "U+E049",
+        "U+E026"
+      ]
+    },
+    {
+      "roman": "cheikhal",
+      "qwerty": "cCxL",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E038",
+        "U+E01C",
+        "U+E04D",
+        "U+E025"
+      ]
+    },
+    {
+      "roman": "cheikhei",
+      "qwerty": "cCxC",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E038",
+        "U+E01C",
+        "U+E04D",
+        "U+E01C"
+      ]
+    },
+    {
+      "roman": "kheipa",
+      "qwerty": "xCpJ",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E04D",
+        "U+E01C",
+        "U+E045",
+        "U+E023"
+      ]
+    },
+    {
+      "roman": "hangpa",
+      "qwerty": "hHpJ",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E03D",
+        "U+E021",
+        "U+E045",
+        "U+E023"
+      ]
+    },
+    {
+      "roman": "ngakpa",
+      "qwerty": "qKpJ",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E046",
+        "U+E024",
+        "U+E045",
+        "U+E023"
+      ]
+    },
+    {
+      "roman": "poonpa",
+      "qwerty": "p[FNpJ",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E045",
+        "U+E033",
+        "U+E01F",
+        "U+E027",
+        "U+E045",
+        "U+E023"
+      ]
+    },
+    {
+      "roman": "apun",
+      "qwerty": "apFN",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E036",
+        "U+E045",
+        "U+E01F",
+        "U+E027"
+      ]
+    },
+    {
+      "roman": "khakpa",
+      "qwerty": "xKpJ",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E04D",
+        "U+E024",
+        "U+E045",
+        "U+E023"
+      ]
+    },
+    {
+      "roman": "lompa",
+      "qwerty": "loMpJ",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E041",
+        "U+E044",
+        "U+E026",
+        "U+E045",
+        "U+E023"
+      ]
+    },
+    {
+      "roman": "loompa",
+      "qwerty": "lF[MpJ",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E041",
+        "U+E01F",
+        "U+E033",
+        "U+E026",
+        "U+E045",
+        "U+E023"
+      ]
+    },
+    {
+      "roman": "sampal",
+      "qwerty": "sMpL",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E048",
+        "U+E026",
+        "U+E045",
+        "U+E025"
+      ]
+    },
+    {
+      "roman": "leihoulon",
+      "qwerty": "lChOloN",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E041",
+        "U+E01C",
+        "U+E03D",
+        "U+E028",
+        "U+E041",
+        "U+E044",
+        "U+E027"
+      ]
+    },
+    {
+      "roman": "pulon",
+      "qwerty": "pFloN",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E045",
+        "U+E01F",
+        "U+E041",
+        "U+E044",
+        "U+E027"
+      ]
+    },
+    {
+      "roman": "eemulon",
+      "qwerty": "emFloN",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E03A",
+        "U+E042",
+        "U+E01F",
+        "U+E041",
+        "U+E044",
+        "U+E027"
+      ]
+    },
+    {
+      "roman": "singthalon",
+      "qwerty": "isQzJloN",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E03E",
+        "U+E048",
+        "U+E02A",
+        "U+E04F",
+        "U+E023",
+        "U+E041",
+        "U+E044",
+        "U+E027"
+      ]
+    },
+    {
+      "roman": "khaidokpa",
+      "qwerty": "xJEdoKpJ",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E04D",
+        "U+E023",
+        "U+E01E",
+        "U+E039",
+        "U+E044",
+        "U+E024",
+        "U+E045",
+        "U+E023"
+      ]
+    },
+    {
+      "roman": "tinsinba",
+      "qwerty": "itNisNbJ",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E03E",
+        "U+E049",
+        "U+E027",
+        "U+E03E",
+        "U+E048",
+        "U+E027",
+        "U+E037",
+        "U+E023"
+      ]
+    },
+    {
+      "roman": "pun_eba",
+      "qwerty": "pFN_EbJ",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E045",
+        "U+E01F",
+        "U+E027",
+        "U+E035",
+        "U+E01E",
+        "U+E037",
+        "U+E023"
+      ]
+    },
+    {
+      "roman": "yennaba",
+      "qwerty": "yYNnbJ",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E04E",
+        "U+E032",
+        "U+E027",
+        "U+E043",
+        "U+E037",
+        "U+E023"
+      ]
+    },
+    {
+      "roman": "mannaba",
+      "qwerty": "mJNnbJ",
+      "pukok_pua": "",
+      "codepoints": [
+        "U+E042",
+        "U+E023",
+        "U+E027",
+        "U+E043",
+        "U+E037",
+        "U+E023"
+      ]
+    }
+  ]
+}

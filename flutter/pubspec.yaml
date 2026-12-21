@@ -1,0 +1,21 @@
+name: pukok_app
+description: Pukok Eeyek Unicode & Roman transliteration app.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: PukokUnicode
+      fonts:
+        - asset: ../assets/fonts/PukokUnicode.otf
+    - family: PukokEeyek
+      fonts:
+        - asset: ../assets/fonts/PukokEeyek.otf
