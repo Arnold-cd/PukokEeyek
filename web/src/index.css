@@ -3,13 +3,13 @@
 
 @font-face {
   font-family: "PukokUnicode";
-  src: url("/fonts/PukokUnicode.otf") format("opentype");
+  src: url("./assets/fonts/PukokUnicode.otf") format("opentype");
   font-display: swap;
 }
 
 @font-face {
   font-family: "PukokEeyek";
-  src: url("/fonts/PukokEeyek.otf") format("opentype");
+  src: url("./assets/fonts/PukokEeyek.otf") format("opentype");
   font-display: swap;
 }
 

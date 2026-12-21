@@ -12,7 +12,7 @@ let cachedExports: PukokWasmExports | null = null;
 export async function loadPukokWasm(): Promise<PukokWasmExports | null> {
   if (cachedExports) return cachedExports;
   try {
-    const resp = await fetch("/wasm/pukok_core.wasm");
+    const resp = await fetch(`${import.meta.env.BASE_URL}wasm/pukok_core.wasm`);
     if (!resp.ok) return null;
     const { instance } = await WebAssembly.instantiateStreaming(resp);
     cachedExports = instance.exports as unknown as PukokWasmExports;

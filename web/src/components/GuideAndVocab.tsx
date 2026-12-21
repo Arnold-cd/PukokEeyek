@@ -103,12 +103,13 @@ export default function GuideAndVocab({
   const [page, setPage] = useState(0);
 
   useEffect(() => {
-    fetch("/spec/PUKOK_USAGE_GUIDE.md")
+    const base = import.meta.env.BASE_URL;
+    fetch(`${base}spec/PUKOK_USAGE_GUIDE.md`)
       .then((r) => r.text())
       .then(setGuideMd)
       .catch(() => setGuideMd("Could not load PUKOK_USAGE_GUIDE.md."));
 
-    fetch("/spec/pukok_vocab.txt")
+    fetch(`${base}spec/pukok_vocab.txt`)
       .then((r) => r.text())
       .then((txt) => {
         const lines = txt.trim().split(/\r?\n/).slice(1); // skip header

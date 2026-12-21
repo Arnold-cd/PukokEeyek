@@ -1,1 +1,1 @@
-{"root":["./src/app.tsx","./src/main.tsx","./src/components/guideandvocab.tsx","./src/lib/pukoksyllable.ts","./src/lib/pukokwasm.ts"],"version":"5.7.3"}
+{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/guideandvocab.tsx","./src/lib/pukoksyllable.ts","./src/lib/pukokwasm.ts"],"version":"5.7.3"}
