@@ -200,14 +200,10 @@ export function romanToPukokQwerty(input: string): string {
           }
         }
 
-        // Inherent short 'a' when followed by a coda or end of word with vowelKey === 'J'
-        if (vowelKey === "J" && (codaKey !== "" || i < lower.length)) {
-          // Keep 'J' for open syllables like wa-kok (wJkoK) or sa-lai (sJlJE),
-          // drop inherent 'a' before a closing coda when short (e.g. kok -> koK, lom -> loM, ama -> am)
-        }
-        if (vowelKey === "J" && codaKey !== "" && lower.slice(i - coda![0].length - 1, i - coda![0].length) === "a") {
-          // Only drop inherent 'a' before coda if not 'aa'
-          vowelKey = "";
+        // If vowel is 'a' (J) and coda is 'ng' (Q), use Nung ('H') per "NUNG=KANG, LAANG"
+        if (vowelKey === "J" && codaKey === "Q") {
+          vowelKey = "H";
+          codaKey = "";
         }
 
         out += prepose ? `${vowelKey}${onsetKey}${codaKey}` : `${onsetKey}${vowelKey}${codaKey}`;

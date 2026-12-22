@@ -10,31 +10,102 @@ import {
   toUtf8Hex,
 } from "./lib/pukokSyllable";
 import lexiconData from "../../spec/pukok_lexicon.json";
+import sentenceData from "../../spec/pukok_sentences.json";
 
 type TabMode = "chat" | "translate" | "voice" | "ocr" | "guide";
-type TranslateDir = "roman_to_pukok" | "pukok_to_roman";
+type SourceLang = "english" | "roman";
 type ThemeMode = "light" | "dark" | "system";
 
-const LEXICON_MAP = new Map<string, string>(
-  lexiconData.entries.map((e) => [e.roman.toLowerCase(), e.qwerty]),
-);
+// Separate English and Roman lookup maps
+const ENG_SENTENCE_MAP = new Map<string, { qwerty: string; roman: string }>();
+const ROMAN_SENTENCE_MAP = new Map<string, { qwerty: string; english: string }>();
+for (const s of sentenceData.entries) {
+  ENG_SENTENCE_MAP.set(s.english.trim().toLowerCase(), { qwerty: s.qwerty, roman: s.roman });
+  if (s.roman) {
+    ROMAN_SENTENCE_MAP.set(s.roman.trim().toLowerCase(), { qwerty: s.qwerty, english: s.english });
+  }
+}
 
-function translateRomanWithLexicon(input: string): string {
-  return input
-    .split(/(\s+)/)
-    .map((tok) => {
-      if (!tok || /^\s+$/.test(tok)) return tok;
-      const exact = LEXICON_MAP.get(tok.toLowerCase());
-      if (exact) return exact;
-      return romanToPukokQwerty(tok);
+const ENG_WORD_MAP = new Map<string, { qwerty: string; roman: string }>();
+const ROMAN_WORD_MAP = new Map<string, { qwerty: string; english: string[] }>();
+for (const e of lexiconData.entries) {
+  ROMAN_WORD_MAP.set(e.roman.toLowerCase(), { qwerty: e.qwerty, english: e.english ?? [] });
+  for (const eng of e.english ?? []) {
+    if (!ENG_WORD_MAP.has(eng.toLowerCase())) {
+      ENG_WORD_MAP.set(eng.toLowerCase(), { qwerty: e.qwerty, roman: e.roman });
+    }
+  }
+}
+
+function translateEnglish(input: string): { qwerty: string; pua: string; romanHint: string } {
+  const whole = ENG_SENTENCE_MAP.get(input.trim().toLowerCase());
+  if (whole) {
+    return { qwerty: whole.qwerty, pua: qwertyToPua(whole.qwerty), romanHint: whole.roman };
+  }
+
+  const romanParts: string[] = [];
+  const qwerty = input
+    .split(/(\n+|(?<=[.!?])\s+)/)
+    .map((segment) => {
+      const segHit = ENG_SENTENCE_MAP.get(segment.trim().toLowerCase());
+      if (segHit) {
+        romanParts.push(segHit.roman);
+        return segHit.qwerty;
+      }
+      return segment
+        .split(/(\s+)/)
+        .map((tok) => {
+          if (!tok || /^\s+$/.test(tok)) {
+            romanParts.push(tok);
+            return tok;
+          }
+          const clean = tok.toLowerCase().replace(/[.,!?]+$/, "");
+          const punct = tok.slice(clean.length);
+          const hit = ENG_WORD_MAP.get(clean);
+          if (hit) {
+            romanParts.push(hit.roman + punct);
+            return hit.qwerty + punct;
+          }
+          // Leave unknown English words untouched (don't mangle as Manipuri syllables)
+          romanParts.push(tok);
+          return tok;
+        })
+        .join("");
     })
     .join("");
+
+  return { qwerty, pua: qwertyToPua(qwerty), romanHint: romanParts.join("") };
+}
+
+function translateRoman(input: string): { qwerty: string; pua: string; englishHint: string } {
+  const whole = ROMAN_SENTENCE_MAP.get(input.trim().toLowerCase());
+  if (whole) {
+    return { qwerty: whole.qwerty, pua: qwertyToPua(whole.qwerty), englishHint: whole.english };
+  }
+
+  const qwerty = input
+    .split(/(\n+|(?<=[.!?])\s+)/)
+    .map((segment) => {
+      const segHit = ROMAN_SENTENCE_MAP.get(segment.trim().toLowerCase());
+      if (segHit) return segHit.qwerty;
+      return segment
+        .split(/(\s+)/)
+        .map((tok) => {
+          if (!tok || /^\s+$/.test(tok)) return tok;
+          const hit = ROMAN_WORD_MAP.get(tok.toLowerCase());
+          return hit ? hit.qwerty : romanToPukokQwerty(tok);
+        })
+        .join("");
+    })
+    .join("");
+
+  return { qwerty, pua: qwertyToPua(qwerty), englishHint: "" };
 }
 
 const TRANSLATE_SAMPLES = [
-  { label: "wakoklon thilel salai", dir: "roman_to_pukok" as const },
-  { label: "ating_aa lolsum khuttam", dir: "roman_to_pukok" as const },
-  { label: "epI eyYK lJEyYK 18", dir: "pukok_to_roman" as const },
+  { label: "Kangleipak is our motherland", lang: "english" as const, reverse: false },
+  { label: "wakoklon thilel salai", lang: "roman" as const, reverse: false },
+  { label: "epI eyYK lJEyYK 18", lang: "roman" as const, reverse: true },
 ];
 
 function UpcomingNotice({
@@ -60,7 +131,7 @@ function UpcomingNotice({
       <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{subtitle}</p>
       <div className="mt-6 rounded-2xl border border-[#EAE5D9] bg-[#FAF8F2] p-4 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
         Use the <strong className="text-sky-800 dark:text-sky-300">Translate</strong> tab today for
-        live Roman &harr; Pukok PUA Unicode (
+        live English &amp; Roman &harr; Pukok PUA Unicode (
         <code className="text-sky-700 dark:text-sky-400">U+E000–U+E050</code>) conversion.
       </div>
     </div>
@@ -89,27 +160,46 @@ export default function App() {
   }, [theme]);
 
   // Translate state (default empty)
-  const [dir, setDir] = useState<TranslateDir>("roman_to_pukok");
+  const [sourceLang, setSourceLang] = useState<SourceLang>("roman");
+  const [isReverse, setIsReverse] = useState(false);
   const [sourceText, setSourceText] = useState("");
   const [copied, setCopied] = useState(false);
 
   const translated = useMemo(() => {
-    if (!sourceText.trim()) return { qwerty: "", pua: "", reverse: "" };
-    if (dir === "roman_to_pukok") {
-      const qwerty = translateRomanWithLexicon(sourceText);
-      return { qwerty, pua: qwertyToPua(qwerty), reverse: "" };
+    if (!sourceText.trim()) return { qwerty: "", pua: "", textOut: "", hint: "" };
+
+    if (!isReverse) {
+      if (sourceLang === "english") {
+        const res = translateEnglish(sourceText);
+        return { qwerty: res.qwerty, pua: res.pua, textOut: res.pua, hint: res.romanHint };
+      }
+      const res = translateRoman(sourceText);
+      return { qwerty: res.qwerty, pua: res.pua, textOut: res.pua, hint: res.englishHint };
     }
+
+    // Reverse: Pukok Eeyek (PUA or QWERTY) -> English or Roman
     const puaToKey = new Map(PUKOK_MAPPINGS.map((m) => [keyToPuaChar(m.key), m.key]));
     const qwerty = [...sourceText].map((ch) => puaToKey.get(ch) ?? ch).join("");
-    const reverse = qwerty
+    const sentHit = sentenceData.entries.find((s) => s.qwerty === qwerty.trim());
+    if (sentHit) {
+      return {
+        qwerty,
+        pua: qwertyToPua(qwerty),
+        textOut: sourceLang === "english" ? sentHit.english : sentHit.roman,
+        hint: sourceLang === "english" ? sentHit.roman : sentHit.english,
+      };
+    }
+
+    const out = qwerty
       .split(/(\s+)/)
       .map((w) => {
         const hit = lexiconData.entries.find((e) => e.qwerty === w);
-        return hit ? hit.roman : w;
+        if (!hit) return w;
+        return sourceLang === "english" ? (hit.english?.[0] ?? hit.roman) : hit.roman;
       })
       .join("");
-    return { qwerty, pua: qwertyToPua(qwerty), reverse };
-  }, [sourceText, dir]);
+    return { qwerty, pua: qwertyToPua(qwerty), textOut: out, hint: "" };
+  }, [sourceText, sourceLang, isReverse]);
 
   const tokenIds = useMemo(() => {
     const target = translated.qwerty;
@@ -124,9 +214,36 @@ export default function App() {
     setTimeout(() => setCopied(false), 1400);
   };
 
+  const langSelector = (
+    <div className="inline-flex rounded-full border border-sky-200/80 bg-[#EEF4F8] p-0.5 text-xs font-semibold text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+      <button
+        type="button"
+        onClick={() => setSourceLang("english")}
+        className={`touch-manipulation rounded-full px-3 py-1 transition ${
+          sourceLang === "english"
+            ? "bg-white text-sky-900 shadow-xs dark:bg-slate-800 dark:text-sky-300"
+            : "hover:text-sky-900 dark:hover:text-slate-200"
+        }`}
+      >
+        English
+      </button>
+      <button
+        type="button"
+        onClick={() => setSourceLang("roman")}
+        className={`touch-manipulation rounded-full px-3 py-1 transition ${
+          sourceLang === "roman"
+            ? "bg-white text-sky-900 shadow-xs dark:bg-slate-800 dark:text-sky-300"
+            : "hover:text-sky-900 dark:hover:text-slate-200"
+        }`}
+      >
+        Roman
+      </button>
+    </div>
+  );
+
   return (
     <div className="min-h-screen bg-[#FAF8F2] text-[#0C2340] transition-colors dark:bg-[#0B1324] dark:text-slate-100">
-      {/* Top Bar — Mobile-first 2-row on small screens, single row on sm+ */}
+      {/* Top Bar */}
       <header className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2.5 px-4 pt-4 pb-2 sm:px-6 sm:pt-5">
         <div className="flex items-center gap-2">
           <span className="font-pukok-unicode flex h-8 w-8 items-center justify-center rounded-full bg-sky-600 text-lg text-white shadow-xs">
@@ -155,19 +272,45 @@ export default function App() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          {/* Light / Dark / System Switcher */}
+        <div className="flex items-center gap-1 sm:gap-2">
+          {/* Mobile: compact 1-button theme cycle; Desktop (sm+): 3-way pill */}
+          <button
+            type="button"
+            title={`Theme: ${theme} (tap to switch)`}
+            aria-label={`Theme: ${theme}`}
+            onClick={() =>
+              setTheme((t) => (t === "light" ? "dark" : t === "dark" ? "system" : "light"))
+            }
+            className="flex h-9 w-9 touch-manipulation items-center justify-center rounded-full border border-sky-200/70 bg-[#EEF4F8] text-slate-600 transition hover:text-sky-900 sm:hidden dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+          >
+            {theme === "light" ? (
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
+              </svg>
+            ) : theme === "dark" ? (
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+            ) : (
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <rect x="2" y="3" width="20" height="14" rx="2" />
+                <path d="M8 21h8m-4-4v4" />
+              </svg>
+            )}
+          </button>
+
           <div
             role="group"
             aria-label="Theme mode"
-            className="inline-flex rounded-full border border-sky-200/70 bg-[#EEF4F8] p-0.5 text-[11px] font-medium text-slate-600 sm:text-xs dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400"
+            className="hidden rounded-full border border-sky-200/70 bg-[#EEF4F8] p-0.5 text-xs font-medium text-slate-600 sm:inline-flex dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400"
           >
             {(["light", "dark", "system"] as const).map((m) => (
               <button
                 key={m}
                 type="button"
                 onClick={() => setTheme(m)}
-                className={`touch-manipulation rounded-full px-2 py-1 capitalize transition sm:px-2.5 ${
+                className={`touch-manipulation rounded-full px-2.5 py-1 capitalize transition ${
                   theme === m
                     ? "bg-white text-sky-900 shadow-xs dark:bg-slate-800 dark:text-sky-300"
                     : "hover:text-sky-900 dark:hover:text-slate-200"
@@ -180,7 +323,7 @@ export default function App() {
 
           <button
             type="button"
-            title="Usage Guide & Pukok Vocabulary"
+            title="Dictionary, Sentences, Usage Guide & Vocabulary"
             onClick={() => setTab((t) => (t === "guide" ? "translate" : "guide"))}
             className={`touch-manipulation rounded-full p-2 transition ${
               tab === "guide"
@@ -247,30 +390,31 @@ export default function App() {
         {tab === "guide" && (
           <GuideAndVocab
             onSelectForTranslate={(qwerty) => {
-              setDir("pukok_to_roman");
+              setIsReverse(true);
+              setSourceLang("roman");
               setSourceText(qwertyToPua(qwerty));
               setTab("translate");
             }}
           />
         )}
 
-        {/* TRANSLATE TAB (Live) */}
+        {/* TRANSLATE TAB */}
         {tab === "translate" && (
           <div className="mx-auto max-w-4xl">
-            <div className="mb-4 flex items-center justify-center gap-4 text-sm font-semibold">
-              <span>{dir === "roman_to_pukok" ? "English / Roman" : "Pukok Eeyek"}</span>
+            <div className="mb-4 flex flex-wrap items-center justify-center gap-3 text-sm font-semibold">
+              {!isReverse ? langSelector : <span>Pukok Eeyek</span>}
               <button
                 type="button"
                 title="Swap languages"
                 onClick={() => {
-                  setDir((d) => (d === "roman_to_pukok" ? "pukok_to_roman" : "roman_to_pukok"));
+                  setIsReverse((r) => !r);
                   setSourceText("");
                 }}
-                className="rounded-full p-1.5 text-sky-700 transition hover:bg-sky-100 dark:text-sky-400 dark:hover:bg-slate-800"
+                className="touch-manipulation rounded-full p-1.5 text-sky-700 transition hover:bg-sky-100 dark:text-sky-400 dark:hover:bg-slate-800"
               >
                 &#8646;
               </button>
-              <span>{dir === "roman_to_pukok" ? "Pukok Eeyek" : "English / Roman"}</span>
+              {!isReverse ? <span>Pukok Eeyek</span> : langSelector}
             </div>
 
             <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
@@ -279,10 +423,16 @@ export default function App() {
                   rows={4}
                   value={sourceText}
                   onChange={(e) => setSourceText(e.target.value)}
-                  placeholder="Enter text"
+                  placeholder={
+                    isReverse
+                      ? "Enter Pukok Eeyek text"
+                      : sourceLang === "english"
+                        ? "Enter English word or sentence"
+                        : "Enter Roman Manipuri (e.g. kangleipak)"
+                  }
                   spellCheck={false}
                   className={`w-full resize-none bg-transparent text-base text-[#0C2340] placeholder:text-slate-400 focus:outline-none sm:text-lg dark:text-slate-100 dark:placeholder:text-slate-500 ${
-                    dir === "pukok_to_roman" ? "font-pukok-unicode text-2xl" : ""
+                    isReverse ? "font-pukok-unicode text-2xl" : ""
                   }`}
                 />
                 <div className="mt-3 flex items-center justify-between">
@@ -309,16 +459,23 @@ export default function App() {
                   <div>
                     <div
                       className={
-                        dir === "roman_to_pukok"
+                        !isReverse
                           ? "font-pukok-unicode text-3xl leading-relaxed break-words"
                           : "text-lg"
                       }
                     >
-                      {dir === "roman_to_pukok" ? translated.pua : translated.reverse || translated.qwerty}
+                      {translated.textOut}
                     </div>
-                    {dir === "roman_to_pukok" && (
-                      <div className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-                        QWERTY: <code className="text-sky-800 dark:text-sky-300">{translated.qwerty}</code>
+                    {!isReverse && (
+                      <div className="mt-3 space-y-0.5 text-xs text-slate-500 dark:text-slate-400">
+                        {translated.hint && (
+                          <div>
+                            Roman: <span className="text-slate-700 dark:text-slate-300">{translated.hint}</span>
+                          </div>
+                        )}
+                        <div>
+                          QWERTY: <code className="text-sky-800 dark:text-sky-300">{translated.qwerty}</code>
+                        </div>
                       </div>
                     )}
                   </div>
@@ -330,13 +487,7 @@ export default function App() {
                   <button
                     type="button"
                     title="Copy translation"
-                    onClick={() =>
-                      handleCopy(
-                        dir === "roman_to_pukok"
-                          ? translated.pua
-                          : translated.reverse || translated.qwerty,
-                      )
-                    }
+                    onClick={() => handleCopy(translated.textOut)}
                     className="rounded-lg px-2.5 py-1 text-xs font-medium text-sky-800 hover:bg-sky-100/70 dark:text-sky-300 dark:hover:bg-slate-800"
                   >
                     {copied ? "Copied" : "Copy"}
@@ -351,22 +502,23 @@ export default function App() {
                   key={item.label}
                   type="button"
                   onClick={() => {
-                    setDir(item.dir);
-                    setSourceText(item.label);
+                    setSourceLang(item.lang);
+                    setIsReverse(item.reverse);
+                    setSourceText(item.reverse ? qwertyToPua(item.label) : item.label);
                   }}
                   className="rounded-2xl border border-sky-200/70 bg-white px-4 py-3 text-left transition hover:border-sky-400 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-sky-700"
                 >
                   <div
                     className={`truncate text-sm ${
-                      item.dir === "pukok_to_roman" ? "font-pukok-unicode text-lg" : ""
+                      item.reverse ? "font-pukok-unicode text-lg" : ""
                     }`}
                   >
-                    {item.dir === "pukok_to_roman" ? qwertyToPua(item.label) : item.label}
+                    {item.reverse ? qwertyToPua(item.label) : item.label}
                   </div>
                   <div className="mt-1 text-xs text-slate-400 dark:text-slate-500">
-                    {item.dir === "roman_to_pukok"
-                      ? "English / Roman \u2192 Pukok Eeyek"
-                      : "Pukok Eeyek \u2192 English / Roman"}
+                    {item.reverse
+                      ? `Pukok Eeyek \u2192 ${item.lang === "english" ? "English" : "Roman"}`
+                      : `${item.lang === "english" ? "English" : "Roman"} \u2192 Pukok Eeyek`}
                   </div>
                 </button>
               ))}

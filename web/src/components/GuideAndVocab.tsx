@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { KEY_TO_MAPPING, qwertyToPua } from "../lib/pukokSyllable";
+import lexiconData from "../../../spec/pukok_lexicon.json";
+import sentenceData from "../../../spec/pukok_sentences.json";
 
 interface VocabRow {
   id: string;
@@ -96,10 +98,11 @@ export default function GuideAndVocab({
 }: {
   onSelectForTranslate: (qwerty: string) => void;
 }) {
-  const [subTab, setSubTab] = useState<"guide" | "vocab">("guide");
+  const [subTab, setSubTab] = useState<"guide" | "dictionary" | "sentences" | "vocab">("dictionary");
   const [guideMd, setGuideMd] = useState<string>("");
   const [vocabRows, setVocabRows] = useState<VocabRow[]>([]);
   const [query, setQuery] = useState("");
+  const [dictQuery, setDictQuery] = useState("");
   const [page, setPage] = useState(0);
 
   useEffect(() => {
@@ -135,6 +138,18 @@ export default function GuideAndVocab({
     );
   }, [vocabRows, query]);
 
+  const filteredDict = useMemo(() => {
+    const q = dictQuery.trim().toLowerCase();
+    if (!q) return lexiconData.entries;
+    return lexiconData.entries.filter(
+      (e) =>
+        e.roman.toLowerCase().includes(q) ||
+        e.qwerty.toLowerCase().includes(q) ||
+        (e.meaning ?? "").toLowerCase().includes(q) ||
+        (e.english ?? []).some((en) => en.toLowerCase().includes(q)),
+    );
+  }, [dictQuery]);
+
   const totalPages = Math.max(1, Math.ceil(filteredVocab.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages - 1);
   const pageRows = filteredVocab.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE);
@@ -143,7 +158,29 @@ export default function GuideAndVocab({
     <div className="mx-auto max-w-4xl space-y-4">
       {/* Sub-tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-full border border-sky-200/70 bg-[#EEF4F8] p-1 text-xs font-semibold text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+        <div className="grid w-full grid-cols-2 gap-1 rounded-2xl border border-sky-200/70 bg-[#EEF4F8] p-1 text-xs font-semibold text-slate-600 sm:inline-flex sm:w-auto sm:rounded-full dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+          <button
+            type="button"
+            onClick={() => setSubTab("dictionary")}
+            className={`touch-manipulation rounded-full px-4 py-1.5 transition ${
+              subTab === "dictionary"
+                ? "bg-white text-sky-900 shadow-xs dark:bg-slate-800 dark:text-sky-300"
+                : "hover:text-sky-900 dark:hover:text-slate-200"
+            }`}
+          >
+            Dictionary ({lexiconData.entries.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setSubTab("sentences")}
+            className={`touch-manipulation rounded-full px-4 py-1.5 transition ${
+              subTab === "sentences"
+                ? "bg-white text-sky-900 shadow-xs dark:bg-slate-800 dark:text-sky-300"
+                : "hover:text-sky-900 dark:hover:text-slate-200"
+            }`}
+          >
+            Sentences ({sentenceData.entries.length})
+          </button>
           <button
             type="button"
             onClick={() => setSubTab("guide")}
@@ -164,10 +201,94 @@ export default function GuideAndVocab({
                 : "hover:text-sky-900 dark:hover:text-slate-200"
             }`}
           >
-            Pukok Vocabulary ({vocabRows.length.toLocaleString()})
+            Vocabulary ({vocabRows.length.toLocaleString()})
           </button>
         </div>
       </div>
+
+      {/* DICTIONARY VIEW */}
+      {subTab === "dictionary" && (
+        <section className="rounded-2xl border border-sky-200/80 bg-white p-4 shadow-xs sm:p-5 dark:border-slate-800 dark:bg-slate-900">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <input
+              type="search"
+              value={dictQuery}
+              onChange={(e) => setDictQuery(e.target.value)}
+              placeholder="Search English, Roman, QWERTY, or meaning..."
+              className="w-full rounded-xl border border-sky-200 bg-[#FAF8F2] px-3.5 py-2 text-base text-[#0C2340] placeholder:text-slate-400 focus:border-sky-500 focus:outline-none sm:max-w-sm sm:text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            />
+            <span className="text-xs text-slate-500 dark:text-slate-400">
+              {filteredDict.length} entries &middot; Click any row to translate
+            </span>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs sm:text-sm">
+              <thead className="border-b border-sky-100 text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                <tr>
+                  <th className="py-2 pr-3">Pukok PUA</th>
+                  <th className="py-2 pr-3">Roman</th>
+                  <th className="py-2 pr-3">English</th>
+                  <th className="py-2 pr-3">QWERTY</th>
+                  <th className="py-2 pr-3">POS</th>
+                  <th className="py-2">Meaning</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredDict.map((e) => (
+                  <tr
+                    key={`${e.roman}-${e.qwerty}`}
+                    onClick={() => onSelectForTranslate(e.qwerty)}
+                    className="cursor-pointer border-b border-slate-100 transition hover:bg-sky-50/70 dark:border-slate-800/60 dark:hover:bg-slate-800/50"
+                  >
+                    <td className="font-pukok-unicode py-2 pr-3 text-2xl leading-none">
+                      {e.pukok_pua}
+                    </td>
+                    <td className="py-2 pr-3 font-medium">{e.roman}</td>
+                    <td className="py-2 pr-3 text-slate-600 dark:text-slate-300">
+                      {(e.english ?? []).join(", ")}
+                    </td>
+                    <td className="py-2 pr-3 font-mono text-sky-900 dark:text-sky-300">
+                      {e.qwerty}
+                    </td>
+                    <td className="py-2 pr-3 text-xs text-slate-400">{e.pos}</td>
+                    <td className="py-2 text-slate-600 dark:text-slate-400">{e.meaning}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {/* PARALLEL SENTENCES VIEW */}
+      {subTab === "sentences" && (
+        <section className="space-y-3 rounded-2xl border border-sky-200/80 bg-white p-4 shadow-xs sm:p-5 dark:border-slate-800 dark:bg-slate-900">
+          <div className="text-xs text-slate-500 dark:text-slate-400">
+            Parallel English &harr; Roman Manipuri &harr; Pukok PUA sentences (click any card to translate)
+          </div>
+          <div className="grid gap-3">
+            {sentenceData.entries.map((s) => (
+              <button
+                key={s.english}
+                type="button"
+                onClick={() => onSelectForTranslate(s.qwerty)}
+                className="rounded-xl border border-sky-100 bg-[#FAF8F2] p-3.5 text-left transition hover:border-sky-400 dark:border-slate-800 dark:bg-slate-950 dark:hover:border-sky-700"
+              >
+                <div className="font-pukok-unicode text-2xl leading-relaxed text-[#0C2340] dark:text-slate-100">
+                  {s.pukok_pua}
+                </div>
+                <div className="mt-1.5 text-sm font-medium text-[#0C2340] dark:text-slate-200">
+                  {s.english}
+                </div>
+                <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                  Roman: {s.roman} &middot; QWERTY: <code className="text-sky-800 dark:text-sky-300">{s.qwerty}</code>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* USAGE GUIDE VIEW */}
       {subTab === "guide" && (
